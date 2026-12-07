@@ -6,6 +6,7 @@ on:
       - master
       - main
     paths:
+      - "SPROUT/**"
       - "assets/**"
       - "_sass/**"
       - "**.bib"
@@ -34,6 +35,7 @@ on:
       - master
       - main
     paths:
+      - "SPROUT/**"
       - "assets/**"
       - "_sass/**"
       - "**.bib"
