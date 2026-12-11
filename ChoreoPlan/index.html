@@ -1,5 +1,957 @@
-<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> ChoreoPlan: Hybrid Phrase Planning and Execution-Grounded Selection for Music-to-Humanoid Dance | Wei-Jin Huang </title> <meta name="author" content="Wei-Jin Huang"> <meta name="description" content="Ph.D. student at Sun Yat-sen University specializing in Humanoid Learning and Video Action Understanding. "> <meta name="keywords" content="jekyll, jekyll-theme, academic-website, portfolio-website"> <link rel="stylesheet" href="/assets/css/bootstrap.min.css?a4b3f509e79c54a512b890d73235ef04"> <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mdbootstrap@4.20.0/css/mdb.min.css" integrity="sha256-jpjYvU3G3N6nrrBwXJoVEYI/0zw8htfFnhT9ljN3JJw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="/assets/css/academicons.min.css?f0b7046b84e425c55f3463ac249818f5"> <link defer rel="stylesheet" href="/assets/css/scholar-icons.css?62b2ac103a88034e6882a5be5f3e2772"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="shortcut icon" href="data:image/svg+xml,&lt;svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22&gt;&lt;text%20y=%22.9em%22%20font-size=%2290%22&gt;%F0%9F%8C%8D&lt;/text&gt;&lt;/svg&gt;"> <link rel="stylesheet" href="/assets/css/main.css?d41d8cd98f00b204e9800998ecf8427e"> <link rel="canonical" href="https://vkgo.github.io/ChoreoPlan/"> <script src="/assets/js/theme.js?9a0c749ec5240d9cda97bc72359a72c0"></script> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-native.css?5847e5ed4a4568527aa6cfab446049ca" media="none" id="highlight_theme_dark"> <script>
-    initTheme();
-  </script> </head> <body class="fixed-top-nav "> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <a class="navbar-brand title font-weight-lighter" href="/"> <span class="font-weight-bold">Wei-Jin</span> Huang </a> <button class="navbar-toggler collapsed ml-auto" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse text-right" id="navbarNav"> <ul class="navbar-nav ml-auto flex-nowrap"> <li class="nav-item "> <a class="nav-link" href="/">Homepage </a> </li> <li class="nav-item "> <a class="nav-link" href="/publications/">Publications </a> </li> <li class="nav-item "> <a class="nav-link" href="/cv/">CV </a> </li> <li class="nav-item"> <button id="search-toggle" title="Search" onclick="openSearchModal()"> <span class="nav-link"><i class="ti ti-search"></i><kbd class="search-kbd">Ctrl K</kbd></span> </button> </li> <li class="toggle-container"> <button id="light-toggle" title="Change theme"> <i class="ti ti-sun-moon" id="light-toggle-system"></i> <i class="ti ti-moon-filled" id="light-toggle-dark"></i> <i class="ti ti-sun-filled" id="light-toggle-light"></i> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <style type="text/css">.post-header{display:none}.paper-title{text-align:center;font-weight:700;line-height:1.3;margin-top:.5rem;margin-bottom:1.4rem}.venue{text-align:center;font-weight:600;margin-bottom:1.2rem}.authors{text-align:center;line-height:1.9;margin-bottom:.6rem}.authors a{white-space:nowrap}.affiliations{text-align:center;font-size:.95rem;line-height:1.7;color:var(--global-text-color-light)}.authornotes{text-align:center;font-size:.85rem;color:var(--global-text-color-light);margin-top:.5rem;margin-bottom:2rem}</style> <div class="post"> <header class="post-header"> <h1 class="post-title">ChoreoPlan: Hybrid Phrase Planning and Execution-Grounded Selection for Music-to-Humanoid Dance</h1> <p class="post-description"></p> </header> <article> <h1 class="paper-title"> ChoreoPlan: Hybrid Phrase Planning and Execution-Grounded<br class="d-none d-md-inline"> Selection for Music-to-Humanoid Dance </h1> <div class="venue"> ACM International Conference on Multimedia (ACM MM), 2026 </div> <div class="authors"> Wei-Jin Huang<sup>1,*</sup>, Jianhong Fan<sup>1,*</sup>, Hao Huang<sup>2</sup>, Zhi-Wei Xia<sup>1</sup>, Jun-Yi Deng<sup>1</sup>, Yuan-Ming Li<sup>1</sup>, Kun-Yu Lin<sup>3</sup>, Wei-Shi Zheng<sup>1,†</sup> </div> <div class="affiliations"> <sup>1</sup>Sun Yat-sen University  ·  <sup>2</sup>South China University of Technology  ·  <sup>3</sup>The University of Hong Kong </div> <div class="authornotes"> <sup>*</sup>Equal contribution    <sup>†</sup>Corresponding author </div> <h2 id="abstract">Abstract</h2> <p>Music-to-humanoid dance is commonly implemented as a two-stage pipeline in which a music-conditioned generator produces a reference motion and a fixed whole-body controller (WBC) executes it. In this setting, reference-space quality is only a proxy for the quality of the executed motion. We focus on two upstream decisions that strongly affect this proxy gap: how temporal planning units are defined and how generated candidates are selected before execution. ChoreoPlan introduces beat-snapped, variable-length planning segments with hybrid discrete and continuous motion attributes, together with an <em>Embodied Selector</em> trained on offline rollouts of the fixed controller. The planner provides beat-aligned choreography guidance in humanoid token space, while the selector reranks candidates using predicted execution quality and semantic compatibility. Across AIST++- and FineDance-derived humanoid tracks in IsaacGym and MuJoCo, ChoreoPlan improves rollout success, tracking accuracy, executed beat alignment, and semantic retention over retrained baselines. Qualitative Unitree G1 demonstrations further illustrate coherent and executable dance motions.</p> </article> </div> </div> <footer class="fixed-bottom" role="contentinfo"> <div class="container mt-0"> © Copyright 2026 Wei-Jin Huang. Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="external nofollow noopener">GitHub Pages</a>. </div> </footer> <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script> <script src="/assets/js/bootstrap.bundle.min.js"></script> <script src="https://cdn.jsdelivr.net/npm/mdbootstrap@4.20.0/js/mdb.min.js" integrity="sha256-NdbiivsvWt7VYCt6hYNT3h/th9vSTL4EDWeGs5SN3DA=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?a0db7e5d5c70cc3252b3138b0c91dcaf" type="text/javascript"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/js/zoom.js?85ddb88934d28b74e78031fd54cf8308"></script> <script src="/assets/js/no_defer.js?2781658a0a2b13ed609542042a859126"></script> <script defer src="/assets/js/common.js?e0514a05c5c95ac1a93a8dfd5249b92e"></script> <script defer src="/assets/js/copy_code.js?12775fdf7f95e901d7119054556e495f" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?d9f17b6adc2311cbabd747f4538bb15f"></script> <script async src="https://d1bxh8uas1mnw7.cloudfront.net/assets/embed.js"></script> <script async src="https://badge.dimensions.ai/badge.js"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/js/mathjax-setup.js?a5bb4e6a542c546dd929b24b8b236dfd"></script> <script defer src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6" crossorigin="anonymous"></script> <script defer src="/assets/js/progress-bar.js?2f30e0e6801ea8f5036fa66e1ab0a71a" type="text/javascript"></script> <script src="/assets/js/vanilla-back-to-top.min.js?f40d453793ff4f64e238e420181a1d17"></script> <script>
-    addBackToTop();
-  </script> <script type="module" src="/assets/js/search/ninja-keys.min.js?a3446f084dcaecc5f75aa1757d087dcf"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/js/search-setup.js?6c304f7b1992d4b60f7a07956e52f04a"></script> <script src="/assets/js/search-data.js"></script> <script src="/assets/js/shortcut-key.js?6f508d74becd347268a7f822bca7309d"></script> </body> </html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChoreoPlan · ACM MM 2026</title>
+<meta name="description" content="ChoreoPlan: Hybrid Phrase Planning and Execution-Grounded Selection for Music-to-Humanoid Dance. ACM Multimedia 2026.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ChoreoPlan: Hybrid Phrase Planning and Execution-Grounded Selection for Music-to-Humanoid Dance">
+<meta property="og:description" content="Beat-snapped phrase planning and execution-grounded selection for humanoid dance that holds up after whole-body control. ACM MM 2026.">
+<meta property="og:url" content="https://vkgo.github.io/ChoreoPlan/">
+<meta property="og:image" content="https://vkgo.github.io/ChoreoPlan/static/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316181c'/%3E%3Cpath d='M9 22V10m5 12V14m5 8V8m5 14V12' stroke='%23e0785f' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --bg-soft:#f7f6f3; --bg-warm:#fbf3ee;
+  --ink:#16181c; --ink-2:#454a52; --ink-3:#787e87;
+  --line:#e8e5df; --line-2:#d6d2ca;
+  --accent:#b4472e; --accent-light:#f09a84; --accent-amber:#f4a261; --accent-tint:#fbefe9;
+  --stage:#0c0e13; --stage-card:#141820; --stage-line:rgba(255,255,255,.10);
+  --stage-ink:#f5f4f0; --stage-ink-2:#a8aeb9;
+  --c1:#9aa0a8; --c2:#cf857e; --c3:#76a0de; --c4:#8fb782;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit}
+img,video{display:block;max-width:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.wrap-wide{max-width:1280px;margin:0 auto;padding:0 28px}
+.narrow{max-width:780px;margin:0 auto}
+
+/* top bar */
+.topbar{position:fixed;inset:0 0 auto 0;z-index:30;height:56px;display:flex;align-items:center;background:rgba(255,255,255,.88);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line);transform:translateY(-100%);transition:transform .28s ease}
+.topbar.show{transform:none}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;width:100%}
+.topbar .brand{font:500 21px/1 var(--serif);text-decoration:none;letter-spacing:-.01em}
+.topbar nav{display:flex;gap:20px}
+.topbar nav a{font-size:13.5px;font-weight:500;color:var(--ink-2);text-decoration:none}
+.topbar nav a:hover{color:var(--accent)}
+
+/* full-bleed background-video hero */
+.hero{
+  position:relative;
+  overflow:hidden;
+  background:var(--stage);
+  color:var(--stage-ink);
+  min-height:clamp(650px, 90vh, 880px);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:56px 0 28px;
+}
+.hero-bg{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:62% 50%;
+  z-index:0;
+  filter:saturate(1.04) contrast(1.03);
+}
+.hero-scrim{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:
+    linear-gradient(90deg, rgba(10,12,16,.90) 0%, rgba(10,12,16,.76) 38%, rgba(10,12,16,.18) 66%, rgba(10,12,16,.24) 100%),
+    linear-gradient(180deg, rgba(10,12,16,.44) 0%, rgba(10,12,16,0) 24%, rgba(10,12,16,0) 70%, rgba(10,12,16,.84) 100%);
+}
+.hero-inner{
+  position:relative;
+  z-index:2;
+  max-width:1280px;
+  width:100%;
+  margin:auto;
+  padding:16px 32px 24px;
+}
+.hero-copy{
+  max-width:630px;
+  text-align:left;
+}
+.venue{
+  display:inline-flex;align-items:center;gap:8px;
+  font:600 11.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;
+  color:#fbd2c7;background:rgba(224,120,95,.18);border:1px solid rgba(240,154,132,.36);
+  padding:8px 13px;border-radius:999px;text-decoration:none;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.venue i{width:6px;height:6px;border-radius:50%;background:var(--accent-light)}
+h1{margin:22px 0 0;font-weight:400}
+h1 .name{display:block;font:500 clamp(54px,7.2vw,88px)/0.98 var(--serif);letter-spacing:-.025em;color:#ffffff;text-shadow:0 2px 24px rgba(0,0,0,.35)}
+h1 .name em{font-style:italic;font-weight:400;color:#f7cabd}
+h1 .sub{display:block;max-width:600px;margin:16px 0 0;font:400 clamp(19px,2.1vw,25px)/1.34 var(--serif);color:#e4e6ec;letter-spacing:-.005em;text-wrap:balance}
+.nw{white-space:nowrap}
+.authors{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:4px 18px;max-width:610px;margin:26px 0 0;font-size:15.5px;font-weight:500;color:#f1f2f5}
+.authors a{text-decoration:none;border-bottom:1px solid rgba(255,255,255,.35)}
+.authors a:hover{color:var(--accent-light);border-color:var(--accent-light)}
+.authors sup,.affs sup,.notes sup{font-size:.68em;font-weight:500;color:#b4b9c4;margin-left:1px}
+.affs{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:2px 18px;margin:10px 0 0;font-size:13.8px;color:#c7cbd4}
+.notes{margin:6px 0 0;font-size:12.5px;color:#9ea4b0}
+.notes span+span{margin-left:16px}
+.btns{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:9px;margin-top:26px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;height:41px;padding:0 17px;border-radius:999px;
+  background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.22);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  font:500 14px/1 var(--sans);text-decoration:none;transition:background .18s,transform .18s,border-color .18s
+}
+.btn.primary{background:#ffffff;color:#14161a;border-color:#ffffff;font-weight:600}
+.btn.primary:hover{background:#f2efe9;border-color:#f2efe9}
+.btn svg{width:16px;height:16px;flex:none}
+.btn:hover{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.38);transform:translateY(-1px)}
+.btn.soon{background:rgba(255,255,255,.05);color:#a8aeb9;border:1px dashed rgba(255,255,255,.22);cursor:default}
+.btn.soon:hover{transform:none;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.22)}
+.btn.soon small{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#b8bec9;opacity:.9}
+
+/* hero bottom stage bar */
+.hero-foot{
+  position:relative;
+  z-index:2;
+  max-width:1280px;
+  width:100%;
+  margin:0 auto;
+  padding:14px 32px 0;
+  border-top:1px solid rgba(255,255,255,.12);
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px 20px;
+}
+.tldr{
+  margin:0;
+  max-width:620px;
+  font:400 15.5px/1.48 var(--serif);
+  color:#dadce2;
+}
+.tldr b{font-weight:500;color:#f5b19d}
+.reel-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.now-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  height:28px;padding:0 11px;border-radius:999px;
+  font:600 11px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;
+  background:rgba(16,18,24,.72);border:1px solid rgba(255,255,255,.18);color:#f3f4f6;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+}
+.now-badge i{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 8px rgba(52,211,153,.7)}
+.now-badge.sim i{background:#f09a84;box-shadow:0 0 8px rgba(240,154,132,.7)}
+.seg-pills{display:flex;flex-wrap:wrap;gap:4px}
+.seg-pill{
+  height:26px;padding:0 9px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);
+  color:#cfd3dc;font:500 11.5px/1 var(--sans);cursor:pointer;transition:all .15s;
+}
+.seg-pill:hover{background:rgba(255,255,255,.18);color:#fff}
+.seg-pill.on{background:rgba(240,154,132,.26);border-color:rgba(240,154,132,.65);color:#fff}
+.seg-pill.real.on{background:rgba(52,211,153,.22);border-color:rgba(52,211,153,.6);color:#fff}
+.reel-toggle{
+  width:28px;height:28px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.22);background:rgba(16,18,24,.68);
+  color:#fff;display:inline-grid;place-items:center;cursor:pointer;padding:0;
+}
+.reel-toggle:hover{background:rgba(255,255,255,.2)}
+
+/* Movens-Zero style Music-to-Dance Showcase band */
+.showcase-band,.sec{scroll-margin-top:56px}
+.showcase-band{
+  background:var(--stage);
+  color:var(--stage-ink);
+  padding:74px 0 84px;
+  border-top:1px solid #1d222c;
+  border-bottom:1px solid #1d222c;
+}
+.showcase-head{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:18px 24px;
+  margin-bottom:28px;
+}
+.showcase-head-copy{max-width:640px}
+.showcase-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font:600 11.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent-amber);
+}
+.showcase-eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--accent-amber);box-shadow:0 0 10px rgba(244,162,97,.8)}
+.showcase-head h2{
+  margin:12px 0 0;
+  font:500 clamp(30px,3.8vw,44px)/1.1 var(--serif);
+  letter-spacing:-.015em;color:#fff;
+}
+.showcase-head p{
+  margin:12px 0 0;
+  font-size:15.5px;line-height:1.62;color:var(--stage-ink-2);
+}
+.showcase-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.filter-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.filter-tab{
+  display:inline-flex;align-items:center;gap:7px;
+  height:34px;padding:0 13px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);
+  color:#aeb5c2;font:500 12.5px/1 var(--sans);cursor:pointer;transition:all .15s;
+}
+.filter-tab:hover{border-color:rgba(255,255,255,.30);color:#fff}
+.filter-tab.on{
+  background:rgba(244,162,97,.18);border-color:rgba(244,162,97,.65);color:#fff;
+}
+.filter-tab.real-tab i{
+  width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 8px rgba(52,211,153,.8);
+}
+.filter-tab.real-tab.on{
+  background:rgba(52,211,153,.18);border-color:rgba(52,211,153,.65);color:#fff;
+}
+.showcase-group[hidden]{display:none !important}
+.showcase-group+.showcase-group{
+  margin-top:42px;padding-top:36px;border-top:1px solid rgba(255,255,255,.10);
+}
+.showcase-subhead{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:8px 18px;margin-bottom:16px;
+}
+.subhead-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  font:600 11.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#e5e8ef;
+}
+.subhead-tag i{
+  width:7px;height:7px;border-radius:50%;background:var(--accent-amber);box-shadow:0 0 8px rgba(244,162,97,.75);
+}
+.subhead-tag.real{color:#a7f3d0}
+.subhead-tag.real i{background:#34d399;box-shadow:0 0 9px rgba(52,211,153,.85)}
+.subhead-note{font-size:13px;color:var(--stage-ink-2)}
+.mute-btn{
+  height:34px;padding:0 13px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);
+  color:#d5d9e2;font:500 12.5px/1 var(--sans);cursor:pointer;transition:all .15s;
+}
+.mute-btn:hover{border-color:var(--accent-amber);color:#fff}
+.showcase-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+}
+.music-card[hidden]{display:none !important}
+.music-card{
+  background:var(--stage-card);
+  border:1px solid var(--stage-line);
+  border-radius:14px;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  transition:border-color .18s, transform .18s, box-shadow .18s;
+}
+.music-card:hover{
+  border-color:rgba(244,162,97,.42);
+  transform:translateY(-2px);
+}
+.music-card.active{
+  border-color:var(--accent-amber);
+  box-shadow:0 0 0 1px rgba(244,162,97,.35), 0 18px 42px -18px rgba(0,0,0,.75);
+}
+.music-stage{
+  position:relative;
+  aspect-ratio:16/9;
+  background:#0a0c10;
+  cursor:pointer;
+  overflow:hidden;
+}
+.music-stage video{
+  width:100%;height:100%;object-fit:cover;
+}
+.sound-pill{
+  position:absolute;top:10px;right:10px;
+  display:inline-flex;align-items:center;gap:6px;
+  height:26px;padding:0 10px;border-radius:999px;
+  background:rgba(12,14,19,.72);border:1px solid rgba(255,255,255,.16);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  color:#e5e7eb;font:600 11px/1 var(--sans);letter-spacing:.02em;
+  transition:all .15s;
+}
+.music-card.active .sound-pill{
+  background:rgba(244,162,97,.92);border-color:var(--accent-amber);color:#121418;
+}
+.mode-pill{
+  position:absolute;top:10px;left:10px;
+  display:inline-flex;align-items:center;gap:6px;
+  height:25px;padding:0 10px;border-radius:999px;
+  background:rgba(10,14,18,.76);border:1px solid rgba(52,211,153,.42);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  color:#d1fae5;font:600 10.5px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;
+  pointer-events:none;
+}
+.mode-pill i{
+  width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 7px rgba(52,211,153,.85);
+}
+.music-card.real:hover{border-color:rgba(52,211,153,.45)}
+.music-card.real.active{
+  border-color:#34d399;
+  box-shadow:0 0 0 1px rgba(52,211,153,.35), 0 18px 42px -18px rgba(0,0,0,.75);
+}
+.music-card.real.active .sound-pill{
+  background:rgba(52,211,153,.94);border-color:#34d399;color:#071711;
+}
+.music-card.real .music-input-top{color:#6ee7b7}
+.music-card.real .music-waveform-progress{
+  background:linear-gradient(90deg, #10b981 0%, #6ee7b7 100%);
+}
+.music-card.real .music-waveform-cursor{
+  box-shadow:0 0 8px #34d399;
+}
+.music-input{
+  --wave-progress:0%;
+  border-top:1px solid var(--stage-line);
+  border-bottom:1px solid var(--stage-line);
+  background:rgba(10,12,17,.55);
+  padding:10px 14px 11px;
+  display:grid;
+  gap:7px;
+  cursor:pointer;
+  user-select:none;
+}
+.music-input-top{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font:600 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+  color:var(--accent-amber);
+}
+.music-input-time{color:#8c93a0;font-variant-numeric:tabular-nums}
+.music-waveform{
+  height:26px;
+  position:relative;
+  overflow:hidden;
+}
+.music-waveform::before,
+.music-waveform-progress{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:#7c8494;
+  opacity:.38;
+  -webkit-mask-image:var(--wave-mask);
+  mask-image:var(--wave-mask);
+  -webkit-mask-position:50%;
+  mask-position:50%;
+  -webkit-mask-size:100% 100%;
+  mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;
+  mask-repeat:no-repeat;
+}
+.music-waveform-progress{
+  background:linear-gradient(90deg, #e0785f 0%, #f4a261 100%);
+  opacity:.98;
+  -webkit-clip-path:inset(0 calc(100% - var(--wave-progress)) 0 0);
+  clip-path:inset(0 calc(100% - var(--wave-progress)) 0 0);
+}
+.music-waveform-cursor{
+  position:absolute;
+  top:1px;bottom:1px;
+  left:var(--wave-progress);
+  width:2px;
+  border-radius:2px;
+  background:#ffffff;
+  box-shadow:0 0 8px var(--accent-amber);
+  transform:translateX(-1px);
+  opacity:.85;
+}
+.music-meta{padding:12px 15px 15px}
+.music-kicker{margin:0 0 4px;font:600 10.5px/1.2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#8e96a4}
+.music-meta h3{margin:0;font:600 15px/1.3 var(--sans);color:#f5f6f8;letter-spacing:-.01em}
+.music-meta p{margin:5px 0 0;font-size:13px;line-height:1.5;color:var(--stage-ink-2)}
+
+/* sections */
+.sec{padding-top:96px}
+.sec-head{text-align:center;margin:0 auto 30px;max-width:780px}
+.eyebrow{font:600 12px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.sec-head h2{margin:12px 0 0;font:500 clamp(30px,3.6vw,42px)/1.15 var(--serif);letter-spacing:-.015em;text-wrap:balance}
+.sec-head p{margin:14px auto 0;max-width:640px;color:var(--ink-3);font-size:15.5px;text-wrap:balance}
+.abstract p{margin:0;font-size:17.5px;line-height:1.78;color:var(--ink-2)}
+.abstract em{font-style:italic;color:var(--ink)}
+
+/* video */
+.player{max-width:1000px;margin:0 auto;border-radius:14px;overflow:hidden;background:#0b0b0d;box-shadow:0 1px 2px rgba(0,0,0,.06),0 24px 60px -22px rgba(22,24,28,.35)}
+.player video{width:100%;aspect-ratio:16/9;background:#0b0b0d}
+.chapters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:18px auto 0;max-width:1000px}
+.chap{display:inline-flex;align-items:center;gap:9px;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff;font:500 13.5px/1 var(--sans);color:var(--ink-2);cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+.chap time{font-variant-numeric:tabular-nums;color:var(--ink-3);font-weight:500}
+.chap:hover{border-color:var(--line-2);color:var(--ink)}
+.chap.on{border-color:var(--accent);color:var(--accent);background:var(--accent-tint)}
+.chap.on time{color:var(--accent)}
+
+/* method */
+.figure{margin:0 auto;max-width:1080px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,34px)}
+.figure img{width:100%;height:auto}
+.figure figcaption{margin-top:16px;font-size:13.5px;color:var(--ink-3);text-align:center}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:1080px;margin:18px auto 0}
+.step{position:relative;padding:22px 20px 20px;border:1px solid var(--line);border-radius:12px;background:var(--bg-soft);overflow:hidden}
+.step::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--c)}
+.step .n{font:500 13px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink-3);letter-spacing:.04em}
+.step h3{margin:10px 0 8px;font:500 21px/1.2 var(--serif);letter-spacing:-.005em}
+.step p{margin:0;font-size:14px;line-height:1.6;color:var(--ink-2)}
+
+/* bibtex */
+.bib{max-width:860px;margin:0 auto;background:var(--ink);color:#e9e7e2;border-radius:14px;overflow:hidden}
+.bib-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 20px;border-bottom:1px solid rgba(255,255,255,.09);font:500 12.5px/1 var(--mono);color:#9a9ea5}
+.bib pre{margin:0;padding:22px 24px 24px;font:13.5px/1.75 var(--mono);white-space:pre;overflow-x:auto}
+.bib .k{color:#f0a58f}
+.copy{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:7px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#e9e7e2;font:500 12.5px/1 var(--sans);cursor:pointer}
+.copy:hover{background:rgba(255,255,255,.14)}
+
+footer{margin-top:104px;padding:30px 0 40px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+footer a{text-decoration:none;border-bottom:1px solid var(--line-2)}
+
+@media (max-width:1020px){
+  .showcase-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:1fr 1fr}
+  .hero-bg{object-position:66% 50%}
+  .hero-scrim{
+    background:linear-gradient(180deg, rgba(10,12,16,.72) 0%, rgba(10,12,16,.46) 45%, rgba(10,12,16,.86) 100%);
+  }
+}
+@media (max-width:700px){
+  .wrap,.wrap-wide{padding:0 16px}
+  .hero{min-height:640px;padding:42px 0 22px}
+  .hero-inner,.hero-foot{padding-left:18px;padding-right:18px}
+  .hero-bg{object-position:65% 48%}
+  .authors{font-size:14.5px;gap:2px 12px}
+  .affs{font-size:13px;flex-direction:column;gap:2px}
+  .btn{height:38px;padding:0 14px;font-size:13.5px}
+  .topbar nav{display:none}
+  .showcase-band{padding:56px 0 64px}
+  .showcase-grid{grid-template-columns:1fr}
+  .sec{padding-top:72px}
+  .steps{grid-template-columns:1fr}
+  .abstract p{font-size:16.5px}
+  .seg-pills{display:none}
+  .bib pre{padding:18px 16px 20px;font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .btn,.topbar,.music-card{transition:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar" id="topbar" aria-hidden="true">
+  <div class="wrap">
+    <a class="brand" href="#top" tabindex="-1">Choreo<em>Plan</em></a>
+    <nav>
+      <a href="#showcase" tabindex="-1">Showcase</a>
+      <a href="#abstract" tabindex="-1">Abstract</a>
+      <a href="#video" tabindex="-1">Video</a>
+      <a href="#method" tabindex="-1">Method</a>
+      <a href="#bibtex" tabindex="-1">BibTeX</a>
+    </nav>
+  </div>
+</header>
+
+<header class="hero" id="top">
+  <video id="hero-bg" class="hero-bg" src="static/video/hero-bg.mp4" poster="static/video/hero-bg-poster.jpg" autoplay muted loop playsinline preload="auto" aria-label="Background reel alternating Unitree G1 real-robot hardware deployment and ChoreoPlan simulation across diverse dance genres"></video>
+  <div class="hero-scrim" aria-hidden="true"></div>
+
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <a class="venue" href="https://doi.org/10.1145/3767308.3835099"><i></i>ACM Multimedia 2026 · Rio de Janeiro</a>
+      <h1>
+        <span class="name">Choreo<em>Plan</em></span>
+        <span class="sub">Hybrid Phrase Planning and <span class="nw">Execution-Grounded</span> Selection for <span class="nw">Music-to-Humanoid</span> Dance</span>
+      </h1>
+      <p class="authors">
+        <span><a href="https://vkgo.github.io/">Wei-Jin Huang</a><sup>1*</sup></span>
+        <span>Jianhong Fan<sup>1*</sup></span>
+        <span>Hao Huang<sup>2</sup></span>
+        <span>Zhi-Wei Xia<sup>1</sup></span>
+        <span>Jun-Yi Deng<sup>1</sup></span>
+        <span>Yuan-Ming Li<sup>1</sup></span>
+        <span>Kun-Yu Lin<sup>3</sup></span>
+        <span>Wei-Shi Zheng<sup>1†</sup></span>
+      </p>
+      <p class="affs">
+        <span><sup>1</sup>Sun Yat-sen University</span>
+        <span><sup>2</sup>South China University of Technology</span>
+        <span><sup>3</sup>The University of Hong Kong</span>
+      </p>
+      <p class="notes"><span><sup>*</sup>Equal contribution</span><span><sup>†</sup>Corresponding author</span></p>
+      <nav class="btns" id="btns" aria-label="Paper links">
+        <a class="btn primary" href="https://doi.org/10.1145/3767308.3835099">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Paper (ACM MM)</a>
+        <a class="btn" href="#showcase">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Music Demos</a>
+        <a class="btn" href="#video">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z" fill="currentColor"/></svg>Video</a>
+        <a class="btn" href="https://github.com/vkgo/ChoreoPlan" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Code</a>
+        <a class="btn" href="#bibtex">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8h4v4c0 3-1.5 4.5-4 5M14 8h4v4c0 3-1.5 4.5-4 5"/></svg>BibTeX</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="hero-foot">
+    <p class="tldr">ChoreoPlan plans dance in <b>beat-snapped phrases</b> and picks the candidate a fixed whole-body controller can <b>actually execute</b> — in simulation and on a real Unitree G1.</p>
+    <div class="reel-bar" aria-label="Background reel segments">
+      <span class="now-badge" id="now-badge"><i></i><span id="now-text">On Real Robot · Unitree G1</span></span>
+      <div class="seg-pills" id="seg-pills"></div>
+      <button class="reel-toggle" id="reel-toggle" type="button" aria-label="Pause background video" title="Pause / Play background video">
+        <svg id="icon-pause" width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><rect x="2.2" y="2" width="2.5" height="8" rx="0.7"/><rect x="7.3" y="2" width="2.5" height="8" rx="0.7"/></svg>
+        <svg id="icon-play" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" style="display:none"><path d="M3 2l7 4-7 4z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<section class="showcase-band" id="showcase" aria-label="Music-conditioned dance demonstrations">
+  <div class="wrap-wide">
+    <div class="showcase-head">
+      <div class="showcase-head-copy">
+        <span class="showcase-eyebrow"><i></i>Audio / Music · Closed-Loop Demonstrations</span>
+        <h2>Let sound shape the movement.</h2>
+        <p>Music conditions the timing and style of robotic power squats, chest-pop hits, angled pop lunges, lifted Latin salsa footwork, full-wingspan waacking sweeps, and festival drops across six distinct musical genres executed in closed-loop GEAR-SONIC simulation. Click any card or scrub its waveform to listen with sound.</p>
+      </div>
+      <div class="showcase-tools">
+        <div class="filter-tabs" id="filter-tabs" role="tablist" aria-label="Filter dance styles">
+          <button class="filter-tab on" type="button" data-cat="all">All Demos · 6</button>
+          <button class="filter-tab" type="button" data-cat="street">Street &amp; Pop · 3</button>
+          <button class="filter-tab" type="button" data-cat="club">Latin, Waacking &amp; EDM · 3</button>
+        </div>
+        <button class="mute-btn" id="mute-all-btn" type="button">Mute sound</button>
+      </div>
+    </div>
+    <div class="showcase-group" id="showcase-group-sim">
+      <div class="showcase-grid" id="showcase-grid-sim"></div>
+    </div>
+    <div class="showcase-group" id="showcase-group-real" hidden>
+      <div class="showcase-grid" id="showcase-grid-real"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec abstract" id="abstract">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Abstract</div>
+      <h2>Plan and select for the motion the robot actually executes</h2>
+    </div>
+    <div class="narrow">
+      <p>Music-to-humanoid dance is commonly implemented as a two-stage pipeline in which a music-conditioned generator produces a reference motion and a fixed whole-body controller (WBC) executes it. In this setting, reference-space quality is only a proxy for the quality of the executed motion. We focus on two upstream decisions that strongly affect this proxy gap: how temporal planning units are defined and how generated candidates are selected before execution. ChoreoPlan introduces beat-snapped, variable-length planning segments with hybrid discrete and continuous motion attributes, together with an <em>Embodied Selector</em> trained on offline rollouts of the fixed controller. The planner provides beat-aligned choreography guidance in humanoid token space, while the selector reranks candidates using predicted execution quality and semantic compatibility. Across AIST++- and FineDance-derived humanoid tracks in IsaacGym and MuJoCo, ChoreoPlan improves rollout success, tracking accuracy, executed beat alignment, and semantic retention over retrained baselines. Qualitative Unitree G1 demonstrations further illustrate coherent and executable dance motions.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="video">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Video</div>
+      <h2>A three-minute overview</h2>
+      <p>The problem, the method, and results in simulation and on a Unitree G1. Sound on.</p>
+    </div>
+    <div class="player">
+      <video id="demo" controls playsinline preload="metadata" poster="static/video/demo-poster.jpg">
+        <source src="static/video/demo.mp4" type="video/mp4">
+        Your browser does not support HTML5 video. <a href="static/video/demo.mp4">Download the video</a>.
+      </video>
+    </div>
+    <div class="chapters" role="group" aria-label="Video chapters">
+      <button class="chap on" data-t="0"><time>0:00</time>Introduction</button>
+      <button class="chap" data-t="55"><time>0:55</time>Method</button>
+      <button class="chap" data-t="124"><time>2:04</time>Simulation</button>
+      <button class="chap" data-t="146"><time>2:26</time>Real-robot dance</button>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="method">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Method</div>
+      <h2>How ChoreoPlan turns music into real robot dance</h2>
+      <p>A dance that looks great on screen can easily trip a real humanoid. ChoreoPlan keeps the robot's balance controller untouched — instead, it plans musical phrases up front and chooses the routine the robot can actually nail.</p>
+    </div>
+    <figure class="figure">
+      <a href="static/img/method.png" target="_blank" rel="noopener" title="Open full-size figure">
+        <picture>
+          <source srcset="static/img/method.webp" type="image/webp">
+          <img src="static/img/method.png" width="2200" height="1128" loading="lazy" alt="Four-step ChoreoPlan overview: slice music along the beat, sketch a high-level phrase plan, sample several full-body humanoid dance candidates, and pick the candidate that the fixed whole-body controller executes cleanly.">
+        </picture>
+      </a>
+      <figcaption>Four steps from audio to robot motion: split the song on the beat, sketch a high-level choreography plan, sample several candidate dances, and pick the one the robot executes cleanly.</figcaption>
+    </figure>
+    <div class="steps">
+      <article class="step" style="--c:var(--c1)"><div class="n">01</div><h3>Cut on the beat</h3><p>Instead of chopping audio into rigid equal slices, ChoreoPlan splits the track along musical beats so every dance phrase starts and finishes in rhythm.</p></article>
+      <article class="step" style="--c:var(--c2)"><div class="n">02</div><h3>Sketch the phrase plan</h3><p>Before moving any joints, a high-level planner outlines how each phrase should feel — its energy, footwork travel, turns, arm expression, and bounce.</p></article>
+      <article class="step" style="--c:var(--c3)"><div class="n">03</div><h3>Sample dance options</h3><p>Guided by that phrase plan, the motion generator proposes multiple full-body humanoid dance candidates that each match the music in a distinct way.</p></article>
+      <article class="step" style="--c:var(--c4)"><div class="n">04</div><h3>Pick what really works</h3><p>Rather than trusting screen-only previews, our execution-grounded selector scores how cleanly the robot tracks each candidate — filtering out falls, foot skating, and awkward freezes.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="bibtex">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Citation</div>
+      <h2>BibTeX</h2>
+    </div>
+    <div class="bib">
+      <div class="bib-bar"><span>huang2026choreoplan.bib</span><button class="copy" id="copy" type="button">Copy</button></div>
+<pre id="bib"><span class="k">@inproceedings</span>{huang2026choreoplan,
+  title     = {ChoreoPlan: Hybrid Phrase Planning and Execution-Grounded
+               Selection for Music-to-Humanoid Dance},
+  author    = {Huang, Wei-Jin and Fan, Jianhong and Huang, Hao and Xia, Zhi-Wei
+               and Deng, Jun-Yi and Li, Yuan-Ming and Lin, Kun-Yu and Zheng, Wei-Shi},
+  booktitle = {Proceedings of the 34th ACM International Conference on Multimedia},
+  series    = {MM '26},
+  year      = {2026},
+  address   = {Rio de Janeiro, Brazil},
+  publisher = {Association for Computing Machinery},
+  doi       = {10.1145/3767308.3835099}
+}</pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>ChoreoPlan · ACM MM 2026 · <a href="https://doi.org/10.1145/3767308.3835099">doi:10.1145/3767308.3835099</a></span>
+    <span><a href="https://vkgo.github.io/">vkgo.github.io</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var TIMELINE = [{"index": 0, "kind": "real", "label": "Real Robot \u00b7 Unitree G1 #1", "start_s": 0.0}, {"index": 1, "kind": "sim", "label": "Simulation \u00b7 Chinese Classical", "start_s": 4.07}, {"index": 2, "kind": "real", "label": "Real Robot \u00b7 Unitree G1 #2", "start_s": 15.62}, {"index": 3, "kind": "sim", "label": "Simulation \u00b7 Street Breaking", "start_s": 23.14}, {"index": 4, "kind": "real", "label": "Real Robot \u00b7 Unitree G1 #3", "start_s": 34.69}, {"index": 5, "kind": "sim", "label": "Simulation \u00b7 Dai Folk", "start_s": 43.44}, {"index": 6, "kind": "real", "label": "Real Robot \u00b7 Unitree G1 #4", "start_s": 54.99}, {"index": 7, "kind": "sim", "label": "Simulation \u00b7 Electronic", "start_s": 63.84}, {"index": 8, "kind": "real", "label": "Real Robot \u00b7 Unitree G1 #5", "start_s": 75.39}, {"index": 9, "kind": "sim", "label": "Simulation \u00b7 Kunqu Opera", "start_s": 80.61}, {"index": 10, "kind": "real", "label": "Real Robot \u00b7 Unitree G1 #6", "start_s": 92.16}, {"index": 11, "kind": "sim", "label": "Simulation \u00b7 Street Popping", "start_s": 100.54}];
+  var SHOWCASE = [{"genre": "sim-popping", "cat": "street", "cat_label": "Street & Pop", "idx": "01", "title": "Street Popping \u00b7 Power Squats & Goal-Post Locks", "track": "FineDance \u00b7 Street Popping (Heavy Funk Bass)", "note": "Grounded wide power squats, crisp robotic guard locks, wide V-arm pops, and playful tilted head-frame hits.", "video": "static/clips/music-sim-popping.mp4", "poster": "static/clips/music-sim-popping.jpg", "duration_s": 9.97, "wave_data_uri": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDggMjgiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPjxyZWN0IHg9IjEuNzYiIHk9IjUuMTUiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE3LjcxIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI5Ljc2IiB5PSI3Ljc2IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxMi40OSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMTcuNzYiIHk9IjYuMjAiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE1LjYxIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyNS43NiIgeT0iNy43NiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTIuNDgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMzLjc2IiB5PSI2LjA4IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNS44NCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDEuNzYiIHk9IjUuMTMiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE3LjczIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0OS43NiIgeT0iMS41OCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjQuODUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU3Ljc2IiB5PSI2LjIzIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNS41MyIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNjUuNzYiIHk9IjcuODIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjEyLjM2IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI3My43NiIgeT0iOC41NSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTAuOTEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjgxLjc2IiB5PSI3LjMyIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxMy4zNiIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iODkuNzYiIHk9IjEwLjg3IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSI2LjI2IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI5Ny43NiIgeT0iNi42MiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTQuNzYiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjEwNS43NiIgeT0iNy4yMyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTMuNTMiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjExMy43NiIgeT0iMS4wMCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjYuMDAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjEyMS43NiIgeT0iOS4wOSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iOS44MSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMTI5Ljc2IiB5PSI5LjQzIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSI5LjE0IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIxMzcuNzYiIHk9IjguNzMiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjEwLjUzIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIxNDUuNzYiIHk9IjYuMTUiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE1LjcxIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIxNTMuNzYiIHk9IjEwLjgxIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSI2LjM5IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIxNjEuNzYiIHk9IjkuOTkiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjguMDMiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE2OS43NiIgeT0iOC4yNSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTEuNTAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE3Ny43NiIgeT0iMS40MyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjUuMTQiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE4NS43NiIgeT0iNi4xNSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTUuNzAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE5My43NiIgeT0iOS42NyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iOC42NyIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMjAxLjc2IiB5PSI5LjY1IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSI4LjcxIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyMDkuNzYiIHk9IjYuNTAiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE1LjAxIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyMTcuNzYiIHk9IjEwLjg2IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSI2LjI4IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyMjUuNzYiIHk9IjEwLjIyIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSI3LjU2IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyMzMuNzYiIHk9IjkuMjAiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjkuNjAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI0MS43NiIgeT0iMi43MSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjIuNTgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI0OS43NiIgeT0iNC4zNyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTkuMjciIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI1Ny43NiIgeT0iMTAuNTkiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjYuODIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI2NS43NiIgeT0iNy43MiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTIuNTYiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI3My43NiIgeT0iNi4xMSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTUuNzkiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI4MS43NiIgeT0iNi4wOCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTUuODMiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI4OS43NiIgeT0iOC4zNyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTEuMjUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI5Ny43NiIgeT0iNi43NCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTQuNTEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMwNS43NiIgeT0iMy41NSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjAuOTAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMxMy43NiIgeT0iMi4yMiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuNTciIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMyMS43NiIgeT0iNy4xNCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTMuNzEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMyOS43NiIgeT0iOC42NiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTAuNjciIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMzNy43NiIgeT0iNi44MiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTQuMzYiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjM0NS43NiIgeT0iOS4zMiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iOS4zNSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzUzLjc2IiB5PSIxMC45MyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iNi4xNSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzYxLjc2IiB5PSI2LjE2IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNS42OSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzY5Ljc2IiB5PSI1Ljc5IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNi40MyIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzc3Ljc2IiB5PSIxLjI5IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyNS40MSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzg1Ljc2IiB5PSI5LjU0IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSI4LjkzIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIzOTMuNzYiIHk9IjkuMDEiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjkuOTgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQwMS43NiIgeT0iOC41MSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTAuOTciIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQwOS43NiIgeT0iNi4zOCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTUuMjUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQxNy43NiIgeT0iMTEuMDgiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjUuODUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQyNS43NiIgeT0iOS42MSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iOC43OCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDMzLjc2IiB5PSI4LjQwIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxMS4xOSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDQxLjc2IiB5PSIxLjAwIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyNi4wMCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDQ5Ljc2IiB5PSI4LjE3IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxMS42NiIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDU3Ljc2IiB5PSI5LjMyIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSI5LjM2IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0NjUuNzYiIHk9IjEwLjA5IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSI3LjgzIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0NzMuNzYiIHk9IjUuMzEiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE3LjM5IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0ODEuNzYiIHk9IjYuMTkiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE1LjYyIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0ODkuNzYiIHk9IjYuNDciIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE1LjA1IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0OTcuNzYiIHk9IjYuMjkiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE1LjQzIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1MDUuNzYiIHk9IjEuNjIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjI0Ljc3IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1MTMuNzYiIHk9IjQuOTciIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE4LjA2IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1MjEuNzYiIHk9IjYuOTAiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE0LjIxIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1MjkuNzYiIHk9IjUuMTIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE3Ljc1IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1MzcuNzYiIHk9IjUuNzIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE2LjU2IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1NDUuNzYiIHk9IjUuODgiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE2LjI1IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1NTMuNzYiIHk9IjYuNTkiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE0LjgxIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1NjEuNzYiIHk9IjYuMjkiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE1LjQxIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1NjkuNzYiIHk9IjIuNTIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIyLjk1IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1NzcuNzYiIHk9IjMuMjEiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIxLjU4IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1ODUuNzYiIHk9IjcuNDUiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjEzLjEwIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1OTMuNzYiIHk9IjguNzQiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjEwLjUzIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI2MDEuNzYiIHk9IjYuNjEiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE0Ljc4IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48L3N2Zz4="}, {"genre": "sim-krump", "cat": "street", "cat_label": "Street & Pop", "idx": "02", "title": "Krump \u00b7 Chest-Pop Wingspan & Heavy Stance", "track": "AIST++ Krump \u00b7 Heavy Percussive Groove (mKR3)", "note": "Explosive 3/4 chest-pop wingspans, asymmetric side reaches, grounded athletic wide stances, and bold guard hits.", "video": "static/clips/music-sim-krump.mp4", "poster": "static/clips/music-sim-krump.jpg", "duration_s": 8.67, "wave_data_uri": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDggMjgiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPjxyZWN0IHg9IjEuNzYiIHk9IjEuODkiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjI0LjIzIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI5Ljc2IiB5PSI3LjM4IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxMy4yNSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMTcuNzYiIHk9IjguMzYiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjExLjI5IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyNS43NiIgeT0iOC43NiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTAuNDgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMzLjc2IiB5PSI4LjEyIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxMS43NyIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDEuNzYiIHk9IjIuNDMiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIzLjE1IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0OS43NiIgeT0iNy4zMSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTMuMzgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU3Ljc2IiB5PSI0LjgwIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxOC40MCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNjUuNzYiIHk9IjMuNTkiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIwLjgzIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI3My43NiIgeT0iNS4xOCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTcuNjQiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjgxLjc2IiB5PSIxLjg3IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyNC4yNyIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iODkuNzYiIHk9IjguNjUiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjEwLjcwIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI5Ny43NiIgeT0iOS4yMiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iOS41NyIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMTA1Ljc2IiB5PSI5LjAwIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSI5Ljk5IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIxMTMuNzYiIHk9IjQuMjgiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE5LjQzIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIxMjEuNzYiIHk9IjQuMzUiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE5LjI5IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIxMjkuNzYiIHk9IjkuMjIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjkuNTciIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjEzNy43NiIgeT0iOC43MSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTAuNTkiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE0NS43NiIgeT0iOC42MSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTAuNzkiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE1My43NiIgeT0iMS4wMCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjYuMDAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE2MS43NiIgeT0iMi4xMyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuNzUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE2OS43NiIgeT0iOC44NSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTAuMzAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE3Ny43NiIgeT0iOS4yMCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iOS41OSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMTg1Ljc2IiB5PSI5LjM3IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSI5LjI1IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIxOTMuNzYiIHk9IjIuMjMiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIzLjU0IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyMDEuNzYiIHk9IjcuMTYiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjEzLjY5IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyMDkuNzYiIHk9IjIuOTIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIyLjE1IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyMTcuNzYiIHk9IjEuMDAiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjI2LjAwIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyMjUuNzYiIHk9IjUuNTkiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE2LjgyIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyMzMuNzYiIHk9IjEuMDIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjI1Ljk3IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyNDEuNzYiIHk9IjguMjgiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjExLjQ1IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyNDkuNzYiIHk9IjkuNzIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjguNTUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI1Ny43NiIgeT0iOS43OSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iOC40MiIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMjY1Ljc2IiB5PSI0LjcwIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxOC42MCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMjczLjc2IiB5PSI0LjA2IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxOS44OCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMjgxLjc2IiB5PSI5LjY3IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSI4LjY1IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyODkuNzYiIHk9IjguMzIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjExLjM2IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyOTcuNzYiIHk9IjkuMzUiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjkuMzEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMwNS43NiIgeT0iMS45MSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjQuMTgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMxMy43NiIgeT0iMS42MyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjQuNzQiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMyMS43NiIgeT0iNy45MiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTIuMTciIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMyOS43NiIgeT0iOC42OSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTAuNjIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMzNy43NiIgeT0iOS4xNiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iOS42NyIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzQ1Ljc2IiB5PSIyLjUzIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyMi45NCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzUzLjc2IiB5PSI2LjQ0IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNS4xMiIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzYxLjc2IiB5PSI1LjAxIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNy45NyIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzY5Ljc2IiB5PSIyLjI3IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyMy40NyIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzc3Ljc2IiB5PSI2LjI0IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNS41MSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzg1Ljc2IiB5PSIxLjcwIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyNC42MCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzkzLjc2IiB5PSI3LjgxIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxMi4zOCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDAxLjc2IiB5PSI5LjQ0IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSI5LjEyIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0MDkuNzYiIHk9IjkuNTkiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjguODIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQxNy43NiIgeT0iNS4yMiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTcuNTciIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQyNS43NiIgeT0iMy40MiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjEuMTciIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQzMy43NiIgeT0iOS41MCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iOC45OSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDQxLjc2IiB5PSI4LjM2IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxMS4yOCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDQ5Ljc2IiB5PSI4LjU5IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxMC44MiIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDU3Ljc2IiB5PSIxLjU3IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyNC44NSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDY1Ljc2IiB5PSI2LjAyIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNS45NyIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDczLjc2IiB5PSI3Ljg5IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxMi4yMSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDgxLjc2IiB5PSI4LjY0IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxMC43MSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDg5Ljc2IiB5PSI5LjI1IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSI5LjUxIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0OTcuNzYiIHk9IjIuNjUiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIyLjcxIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1MDUuNzYiIHk9IjYuMjIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE1LjU2IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1MTMuNzYiIHk9IjUuODAiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE2LjM5IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1MjEuNzYiIHk9IjEuMTciIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjI1LjY1IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1MjkuNzYiIHk9IjUuNDciIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE3LjA2IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1MzcuNzYiIHk9IjEuMDIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjI1Ljk3IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1NDUuNzYiIHk9IjguMTciIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjExLjY3IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1NTMuNzYiIHk9IjkuNzAiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjguNjAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU2MS43NiIgeT0iOS43NSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iOC41MCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNTY5Ljc2IiB5PSI1Ljg4IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNi4yNCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNTc3Ljc2IiB5PSIzLjE1IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyMS43MCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNTg1Ljc2IiB5PSI5LjI5IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSI5LjQxIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1OTMuNzYiIHk9IjguMTIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjExLjc3IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI2MDEuNzYiIHk9IjkuMTMiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjkuNzQiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjwvc3ZnPg=="}, {"genre": "sim-pop", "cat": "street", "cat_label": "Street & Pop", "idx": "03", "title": "Pop Choreography \u00b7 Angled Lunges & Pivot Groove", "track": "PopDanceSet \u00b7 Up-Tempo Pop Choreography", "note": "Sharp diagonal pop lunges, celebratory overhead frames, crisp chest-level accents, and clean beat-locked turns.", "video": "static/clips/music-sim-pop.mp4", "poster": "static/clips/music-sim-pop.jpg", "duration_s": 9.97, "wave_data_uri": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDggMjgiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPjxyZWN0IHg9IjEuNzYiIHk9IjEuNTQiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjI0LjkyIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI5Ljc2IiB5PSIyLjQzIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyMy4xNCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMTcuNzYiIHk9IjUuMDMiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE3Ljk1IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyNS43NiIgeT0iNS4xNSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTcuNzAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMzLjc2IiB5PSIxLjU5IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyNC44MSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDEuNzYiIHk9IjEuMDAiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjI2LjAwIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0OS43NiIgeT0iMS42MCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjQuODEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU3Ljc2IiB5PSI1LjU2IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNi44NyIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNjUuNzYiIHk9IjMuNzIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIwLjU3IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI3My43NiIgeT0iMi43OSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjIuNDIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjgxLjc2IiB5PSIyLjI0IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyMy41MiIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iODkuNzYiIHk9IjMuMzUiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIxLjI5IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI5Ny43NiIgeT0iNC40MCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTkuMjEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjEwNS43NiIgeT0iMi45MiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjIuMTUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjExMy43NiIgeT0iMS41NCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjQuOTEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjEyMS43NiIgeT0iMi4xNCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuNzIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjEyOS43NiIgeT0iMy45NyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjAuMDYiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjEzNy43NiIgeT0iMy4xOSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjEuNjIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE0NS43NiIgeT0iMi41OSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjIuODIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE1My43NiIgeT0iMi41NCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjIuOTIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE2MS43NiIgeT0iNC4yNiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTkuNDgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE2OS43NiIgeT0iNy4wNyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTMuODUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE3Ny43NiIgeT0iMS44MyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjQuMzUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE4NS43NiIgeT0iMS4wMCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjYuMDAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE5My43NiIgeT0iMS4zMCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjUuNDAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjIwMS43NiIgeT0iNS40NCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTcuMTIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjIwOS43NiIgeT0iNC41OCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTguODQiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjIxNy43NiIgeT0iMy4yNyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjEuNDUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjIyNS43NiIgeT0iMy4wNSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjEuOTAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjIzMy43NiIgeT0iMy42MCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjAuODAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI0MS43NiIgeT0iNi4zNCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTUuMzIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI0OS43NiIgeT0iMS42MiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjQuNzUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI1Ny43NiIgeT0iMi41NSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjIuOTEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI2NS43NiIgeT0iMy4xNSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjEuNzAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI3My43NiIgeT0iMS4xMiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjUuNzUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI4MS43NiIgeT0iMy41MiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjAuOTUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI4OS43NiIgeT0iMi4zMiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuMzUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI5Ny43NiIgeT0iMi4yNiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuNDciIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMwNS43NiIgeT0iMi4xNCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuNzIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMxMy43NiIgeT0iNS4xOCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTcuNjUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMyMS43NiIgeT0iMi4wNCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuOTEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMyOS43NiIgeT0iMi44OSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjIuMjEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMzNy43NiIgeT0iMS43NyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjQuNDYiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjM0NS43NiIgeT0iNC4yOSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTkuNDEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjM1My43NiIgeT0iNC44MSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTguMzgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjM2MS43NiIgeT0iMi4zOCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuMjQiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjM2OS43NiIgeT0iMS43OCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjQuNDMiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjM3Ny43NiIgeT0iMi40MSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuMTgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjM4NS43NiIgeT0iNi44NSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTQuMjkiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjM5My43NiIgeT0iMy41NiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjAuODgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQwMS43NiIgeT0iMS45MiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjQuMTUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQwOS43NiIgeT0iMi4xMSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuNzkiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQxNy43NiIgeT0iMy45MyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjAuMTQiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQyNS43NiIgeT0iNC41NyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTguODYiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQzMy43NiIgeT0iMy4wOSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjEuODIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQ0MS43NiIgeT0iMy44OSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjAuMjIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQ0OS43NiIgeT0iNC4xNyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTkuNjYiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQ1Ny43NiIgeT0iNi4yMCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTUuNTkiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQ2NS43NiIgeT0iMy4wOCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjEuODMiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQ3My43NiIgeT0iMi41NSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjIuOTAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQ4MS43NiIgeT0iMi4wNSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuOTEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQ4OS43NiIgeT0iMi42NCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjIuNzIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQ5Ny43NiIgeT0iNS42NyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTYuNjUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjUwNS43NiIgeT0iMy42NSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjAuNjkiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjUxMy43NiIgeT0iMy4wOCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjEuODQiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjUyMS43NiIgeT0iMi4yOCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuNDQiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjUyOS43NiIgeT0iNS4xMSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTcuNzgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjUzNy43NiIgeT0iNC42NCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTguNzMiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU0NS43NiIgeT0iMi43MCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjIuNTkiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU1My43NiIgeT0iMi4xOSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuNjIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU2MS43NiIgeT0iMy42OCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjAuNjMiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU2OS43NiIgeT0iNC4zNSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTkuMzAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU3Ny43NiIgeT0iMi40NyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuMDYiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU4NS43NiIgeT0iMi40MSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuMTgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU5My43NiIgeT0iMi41OCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjIuODQiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjYwMS43NiIgeT0iNS41MSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTYuOTciIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjwvc3ZnPg=="}, {"genre": "sim-salsa", "cat": "club", "cat_label": "Latin, Waacking & EDM", "idx": "04", "title": "Latin Salsa \u00b7 Lifted Knee Steps & Open Brass Flair", "track": "In-the-Wild \u00b7 No Frills Salsa (Latin Brass)", "note": "Crisp one-leg lifted salsa steps, graceful open-arm flourishes, rhythmic hip sways, and rock-steady foot placement.", "video": "static/clips/music-sim-salsa.mp4", "poster": "static/clips/music-sim-salsa.jpg", "duration_s": 9.97, "wave_data_uri": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDggMjgiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPjxyZWN0IHg9IjEuNzYiIHk9IjQuMDAiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIwLjAwIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI5Ljc2IiB5PSIzLjE2IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyMS42OSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMTcuNzYiIHk9IjcuMjMiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjEzLjU1IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyNS43NiIgeT0iOC41MSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTAuOTgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMzLjc2IiB5PSIxMC4yMyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iNy41MyIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDEuNzYiIHk9IjguODYiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjEwLjI4IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0OS43NiIgeT0iMTAuMzgiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjcuMjQiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU3Ljc2IiB5PSIxLjAwIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyNi4wMCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNjUuNzYiIHk9IjQuMTkiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE5LjYzIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI3My43NiIgeT0iNC44MyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTguMzQiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjgxLjc2IiB5PSI3LjMxIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxMy4zNyIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iODkuNzYiIHk9IjEuNzEiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjI0LjU4IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI5Ny43NiIgeT0iMS4zNSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjUuMjkiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjEwNS43NiIgeT0iNS42NyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTYuNjciIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjExMy43NiIgeT0iNi42NSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTQuNzEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjEyMS43NiIgeT0iMy41OSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjAuODIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjEyOS43NiIgeT0iNS43NiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTYuNDciIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjEzNy43NiIgeT0iOC4yNSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTEuNTAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE0NS43NiIgeT0iOC41NCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTAuOTIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE1My43NiIgeT0iMi42MyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjIuNzUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE2MS43NiIgeT0iNC4wMyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTkuOTMiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE2OS43NiIgeT0iNC41MCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTkuMDAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE3Ny43NiIgeT0iNS45MiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTYuMTYiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE4NS43NiIgeT0iNy4yMSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTMuNTkiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE5My43NiIgeT0iMS4wMyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjUuOTQiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjIwMS43NiIgeT0iMy42MiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjAuNzciIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjIwOS43NiIgeT0iMi40MSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuMTgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjIxNy43NiIgeT0iNi43OSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTQuNDIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjIyNS43NiIgeT0iOC41NCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTAuOTEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjIzMy43NiIgeT0iOS4zNyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iOS4yNiIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMjQxLjc2IiB5PSI5LjA0IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSI5LjkxIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyNDkuNzYiIHk9IjEwLjE1IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSI3LjcxIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyNTcuNzYiIHk9IjEuMzMiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjI1LjM1IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyNjUuNzYiIHk9IjQuMTciIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE5LjY2IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyNzMuNzYiIHk9IjQuNjUiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE4LjcwIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyODEuNzYiIHk9IjYuNzgiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE0LjQzIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyODkuNzYiIHk9IjQuMTEiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE5Ljc4IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyOTcuNzYiIHk9IjEuMDAiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjI2LjAwIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIzMDUuNzYiIHk9IjUuMTYiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE3LjY5IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIzMTMuNzYiIHk9IjcuNTkiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjEyLjgzIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIzMjEuNzYiIHk9IjMuNTgiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIwLjg1IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIzMjkuNzYiIHk9IjUuODMiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE2LjM0IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIzMzcuNzYiIHk9IjYuOTIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE0LjE3IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIzNDUuNzYiIHk9IjcuMTEiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjEzLjc5IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIzNTMuNzYiIHk9IjQuODMiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE4LjMzIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIzNjEuNzYiIHk9IjQuNjQiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE4LjczIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIzNjkuNzYiIHk9IjQuMjAiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE5LjU5IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIzNzcuNzYiIHk9IjUuODkiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE2LjIyIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIzODUuNzYiIHk9IjguMjAiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjExLjYwIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIzOTMuNzYiIHk9IjYuMDIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE1Ljk2IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0MDEuNzYiIHk9IjcuNzEiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjEyLjU3IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0MDkuNzYiIHk9IjQuODgiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE4LjIzIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0MTcuNzYiIHk9IjQuODciIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE4LjI3IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0MjUuNzYiIHk9IjYuMTciIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE1LjY2IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0MzMuNzYiIHk9IjYuNDEiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE1LjE4IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0NDEuNzYiIHk9IjYuMjIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE1LjU3IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0NDkuNzYiIHk9IjcuODMiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjEyLjMzIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0NTcuNzYiIHk9IjIuMjYiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIzLjQ4IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0NjUuNzYiIHk9IjMuOTUiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIwLjEwIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0NzMuNzYiIHk9IjMuODMiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIwLjMzIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0ODEuNzYiIHk9IjUuNTMiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE2Ljk0IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0ODkuNzYiIHk9IjYuNDUiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE1LjEwIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0OTcuNzYiIHk9IjIuMzEiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIzLjM4IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1MDUuNzYiIHk9IjUuNjMiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE2LjczIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1MTMuNzYiIHk9IjYuODkiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE0LjIyIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1MjEuNzYiIHk9IjIuMTAiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIzLjc5IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1MjkuNzYiIHk9IjQuNjMiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE4Ljc1IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1MzcuNzYiIHk9IjUuMTEiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE3Ljc4IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1NDUuNzYiIHk9IjUuOTciIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE2LjA3IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1NTMuNzYiIHk9IjUuMTIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE3Ljc2IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1NjEuNzYiIHk9IjIuOTYiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIyLjA4IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1NjkuNzYiIHk9IjUuOTkiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE2LjAzIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1NzcuNzYiIHk9IjcuODQiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjEyLjMzIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1ODUuNzYiIHk9IjguNzUiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjEwLjQ5IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1OTMuNzYiIHk9IjUuMTgiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE3LjY1IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI2MDEuNzYiIHk9IjYuMTAiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE1Ljc5IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48L3N2Zz4="}, {"genre": "sim-waacking", "cat": "club", "cat_label": "Latin, Waacking & EDM", "idx": "05", "title": "Waacking \u00b7 Diagonal Wingspan & Side-Lunge Sweeps", "track": "AIST++ Waacking \u00b7 Up-Tempo Disco Funk (mWA1)", "note": "Full-extension 45\u00b0 diagonal arm sweeps, wide side-lunge extensions, rapid disco accents, and expressive torso tilts.", "video": "static/clips/music-sim-waacking.mp4", "poster": "static/clips/music-sim-waacking.jpg", "duration_s": 9.97, "wave_data_uri": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDggMjgiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPjxyZWN0IHg9IjEuNzYiIHk9IjMuMjIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIxLjU2IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI5Ljc2IiB5PSI0LjUwIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxOC45OSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMTcuNzYiIHk9IjcuOTEiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjEyLjE4IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyNS43NiIgeT0iOS45MiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iOC4xNiIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzMuNzYiIHk9IjcuNjgiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjEyLjY0IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0MS43NiIgeT0iMy4zNiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjEuMjciIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQ5Ljc2IiB5PSI0LjA0IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxOS45MiIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNTcuNzYiIHk9IjYuNjEiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE0Ljc5IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI2NS43NiIgeT0iNS41MiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTYuOTUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjczLjc2IiB5PSI1LjExIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNy43OSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iODEuNzYiIHk9IjIuODkiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIyLjIzIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI4OS43NiIgeT0iMy4yNiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjEuNDgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9Ijk3Ljc2IiB5PSIxMC4xMyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iNy43NCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMTA1Ljc2IiB5PSIxMC42NyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iNi42NSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMTEzLjc2IiB5PSI2LjIxIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNS41NyIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMTIxLjc2IiB5PSI0LjIyIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxOS41NiIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMTI5Ljc2IiB5PSIzLjQ1IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyMS4xMCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMTM3Ljc2IiB5PSI2LjYyIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNC43NyIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMTQ1Ljc2IiB5PSI1Ljc5IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNi40MiIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMTUzLjc2IiB5PSI1LjQ0IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNy4xMSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMTYxLjc2IiB5PSIzLjM5IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyMS4yMiIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMTY5Ljc2IiB5PSIxLjAwIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyNi4wMCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMTc3Ljc2IiB5PSI5LjE0IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSI5LjcyIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIxODUuNzYiIHk9IjkuOTEiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjguMTgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE5My43NiIgeT0iMTEuMzkiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjUuMjIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjIwMS43NiIgeT0iNC45MSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTguMTciIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjIwOS43NiIgeT0iMi44NyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjIuMjYiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjIxNy43NiIgeT0iOS45NyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iOC4wNSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMjI1Ljc2IiB5PSIxMC4wMiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iNy45NiIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMjMzLjc2IiB5PSI1LjE2IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNy42OSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMjQxLjc2IiB5PSIzLjYzIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyMC43MyIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMjQ5Ljc2IiB5PSIxLjY0IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyNC43MiIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMjU3Ljc2IiB5PSI4Ljc4IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxMC40NSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMjY1Ljc2IiB5PSI1Ljc3IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNi40NiIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMjczLjc2IiB5PSI2LjI3IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNS40NiIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMjgxLjc2IiB5PSI1LjgzIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNi4zNSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMjg5Ljc2IiB5PSIyLjQxIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyMy4xOCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMjk3Ljc2IiB5PSI0LjczIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxOC41MyIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzA1Ljc2IiB5PSI0LjIxIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxOS41OCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzEzLjc2IiB5PSI0LjM3IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxOS4yNiIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzIxLjc2IiB5PSI0Ljg0IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxOC4zMSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzI5Ljc2IiB5PSIyLjc5IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyMi40MiIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzM3Ljc2IiB5PSI1LjQ2IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNy4wOSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzQ1Ljc2IiB5PSI4Ljk2IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxMC4wOCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzUzLjc2IiB5PSI4LjY3IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxMC42NiIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzYxLjc2IiB5PSI2Ljc5IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNC40MyIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzY5Ljc2IiB5PSIyLjEwIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyMy43OSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzc3Ljc2IiB5PSI2LjI5IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNS40MSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzg1Ljc2IiB5PSI1LjM1IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNy4zMSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMzkzLjc2IiB5PSI1LjIzIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNy41MyIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDAxLjc2IiB5PSI1LjkyIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNi4xNiIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDA5Ljc2IiB5PSIxLjIwIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyNS42MCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDE3Ljc2IiB5PSI2LjAzIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNS45NSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDI1Ljc2IiB5PSI5Ljk0IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSI4LjEzIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0MzMuNzYiIHk9IjYuNzIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE0LjU2IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0NDEuNzYiIHk9IjguMDciIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjExLjg1IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0NDkuNzYiIHk9IjIuMjQiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIzLjUzIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0NTcuNzYiIHk9IjUuMjMiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE3LjU0IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0NjUuNzYiIHk9IjYuMTYiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE1LjY5IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0NzMuNzYiIHk9IjUuNjAiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE2Ljc5IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0ODEuNzYiIHk9IjYuNTgiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE0LjgzIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0ODkuNzYiIHk9IjEuMDAiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjI2LjAwIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0OTcuNzYiIHk9IjUuMTAiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE3LjgwIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI1MDUuNzYiIHk9IjkuODIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjguMzciIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjUxMy43NiIgeT0iMTEuMTAiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjUuNzkiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjUyMS43NiIgeT0iMTEuNTgiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjQuODQiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjUyOS43NiIgeT0iMi4xOCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuNjQiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjUzNy43NiIgeT0iNS44OCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTYuMjQiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU0NS43NiIgeT0iNi4wNSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTUuOTEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU1My43NiIgeT0iNC40MiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTkuMTUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU2MS43NiIgeT0iNS43MCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTYuNjEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU2OS43NiIgeT0iMS4wNyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjUuODYiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU3Ny43NiIgeT0iNC4wMiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTkuOTYiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU4NS43NiIgeT0iNy4yNCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTMuNTMiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU5My43NiIgeT0iNi4zOCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTUuMjMiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjYwMS43NiIgeT0iMTEuMjMiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjUuNTQiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjwvc3ZnPg=="}, {"genre": "sim-edm", "cat": "club", "cat_label": "Latin, Waacking & EDM", "idx": "06", "title": "Anthemic EDM \u00b7 Build-Up Bounce & Overhead Drop", "track": "In-the-Wild \u00b7 TheFatRat \u2014 Xenogenesis (EDM)", "note": "Tight rhythmic build-up grooves leading into skyward double-arm festival drops and clean side-profile locks.", "video": "static/clips/music-sim-edm.mp4", "poster": "static/clips/music-sim-edm.jpg", "duration_s": 9.97, "wave_data_uri": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDggMjgiIHByZXNlcnZlQXNwZWN0UmF0aW89Im5vbmUiPjxyZWN0IHg9IjEuNzYiIHk9IjMuNzQiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIwLjUxIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI5Ljc2IiB5PSI1LjIxIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNy41OSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iMTcuNzYiIHk9IjUuOTkiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE2LjAzIiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSIyNS43NiIgeT0iMy4zNyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjEuMjYiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMzLjc2IiB5PSI0LjE1IiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxOS43MCIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNDEuNzYiIHk9IjMuNDIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIxLjE3IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI0OS43NiIgeT0iNC40MCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTkuMjEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU3Ljc2IiB5PSI1LjgyIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIxNi4zNyIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iNjUuNzYiIHk9IjUuNjIiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjE2Ljc3IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI3My43NiIgeT0iMi43MyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjIuNTUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjgxLjc2IiB5PSIyLjkwIiB3aWR0aD0iNC40OCIgaGVpZ2h0PSIyMi4xOSIgcng9IjIuMjQiIGZpbGw9IndoaXRlIi8+PHJlY3QgeD0iODkuNzYiIHk9IjIuNjYiIHdpZHRoPSI0LjQ4IiBoZWlnaHQ9IjIyLjY4IiByeD0iMi4yNCIgZmlsbD0id2hpdGUiLz48cmVjdCB4PSI5Ny43NiIgeT0iMy44OCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjAuMjUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjEwNS43NiIgeT0iNS4zOCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTcuMjQiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjExMy43NiIgeT0iNS44NyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTYuMjYiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjEyMS43NiIgeT0iMy40OSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjEuMDIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjEyOS43NiIgeT0iMS4wMCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjYuMDAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjEzNy43NiIgeT0iMi41MCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuMDEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE0NS43NiIgeT0iMy4yMSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjEuNTkiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE1My43NiIgeT0iNC4yMyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTkuNTUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE2MS43NiIgeT0iMy4yOCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjEuNDQiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE2OS43NiIgeT0iNS44MSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTYuMzciIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE3Ny43NiIgeT0iMy4yNCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjEuNTIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE4NS43NiIgeT0iNC41NSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTguOTEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjE5My43NiIgeT0iNS4wNiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTcuODciIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjIwMS43NiIgeT0iNC43NCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTguNTIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjIwOS43NiIgeT0iNC40NyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTkuMDYiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjIxNy43NiIgeT0iNi4wNCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTUuOTEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjIyNS43NiIgeT0iMS40MCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjUuMjAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjIzMy43NiIgeT0iMS4xMCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjUuNzkiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI0MS43NiIgeT0iMy4zOSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjEuMjIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI0OS43NiIgeT0iNC4xNCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTkuNzIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI1Ny43NiIgeT0iNC40NCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTkuMTIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI2NS43NiIgeT0iMy41MiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjAuOTYiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI3My43NiIgeT0iMy41NCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjAuOTIiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI4MS43NiIgeT0iMy4xNiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjEuNjgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI4OS43NiIgeT0iMy41NSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjAuOTAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjI5Ny43NiIgeT0iNS45NSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTYuMTEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMwNS43NiIgeT0iNi43OCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTQuNDMiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMxMy43NiIgeT0iNS44MiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTYuMzYiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMyMS43NiIgeT0iNS43NyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTYuNDYiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMyOS43NiIgeT0iMS4wMCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjYuMDAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjMzNy43NiIgeT0iMi4xNSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuNzEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjM0NS43NiIgeT0iMy40OCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjEuMDQiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjM1My43NiIgeT0iNC43NCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTguNTEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjM2MS43NiIgeT0iNC43NyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTguNDciIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjM2OS43NiIgeT0iMy40MyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjEuMTUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjM3Ny43NiIgeT0iNC4wNiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTkuODgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjM4NS43NiIgeT0iMy45NCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjAuMTMiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjM5My43NiIgeT0iNS4wMSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTcuOTkiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQwMS43NiIgeT0iNC43MSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTguNTgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQwOS43NiIgeT0iNC4zMiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTkuMzciIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQxNy43NiIgeT0iNS42NyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTYuNjYiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQyNS43NiIgeT0iMi41MCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuMDAiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQzMy43NiIgeT0iMS45MiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjQuMTciIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQ0MS43NiIgeT0iMi44MCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjIuNDEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQ0OS43NiIgeT0iNC4wOSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTkuODEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQ1Ny43NiIgeT0iNC4zNCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTkuMzMiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQ2NS43NiIgeT0iMy44MSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjAuMzkiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQ3My43NiIgeT0iMy44MCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjAuMzkiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQ4MS43NiIgeT0iMS44MSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjQuMzgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQ4OS43NiIgeT0iMi4yNCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuNTMiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjQ5Ny43NiIgeT0iMi41NyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjIuODYiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjUwNS43NiIgeT0iMy41NCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjAuOTEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjUxMy43NiIgeT0iNC41OCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTguODMiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjUyMS43NiIgeT0iNi4yNiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTUuNDgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjUyOS43NiIgeT0iMi4zMiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuMzYiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjUzNy43NiIgeT0iMy41MyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjAuOTQiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU0NS43NiIgeT0iMi4yOSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjMuNDEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU1My43NiIgeT0iMy43MSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMjAuNTgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU2MS43NiIgeT0iNC45NiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTguMDkiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU2OS43NiIgeT0iNC4zMCIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTkuNDEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU3Ny43NiIgeT0iNC4yOSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTkuNDEiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU4NS43NiIgeT0iNC43NyIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTguNDYiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjU5My43NiIgeT0iNS42MSIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTYuNzgiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjxyZWN0IHg9IjYwMS43NiIgeT0iNS43MiIgd2lkdGg9IjQuNDgiIGhlaWdodD0iMTYuNTUiIHJ4PSIyLjI0IiBmaWxsPSJ3aGl0ZSIvPjwvc3ZnPg=="}];
+  var SHORT_NAMES = {
+    "Real Robot · Unitree G1 #1": "Real #1",
+    "Simulation · Chinese Classical": "Classical",
+    "Real Robot · Unitree G1 #2": "Real #2",
+    "Simulation · Street Breaking": "Breaking",
+    "Real Robot · Unitree G1 #3": "Real #3",
+    "Simulation · Dai Folk": "Dai Folk",
+    "Real Robot · Unitree G1 #4": "Real #4",
+    "Simulation · Electronic": "Electronic",
+    "Real Robot · Unitree G1 #5": "Real #5",
+    "Simulation · Kunqu Opera": "Kunqu",
+    "Real Robot · Unitree G1 #6": "Real #6",
+    "Simulation · Street Popping": "Popping"
+  };
+
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var bg = document.getElementById('hero-bg');
+  var nowBadge = document.getElementById('now-badge');
+  var nowText = document.getElementById('now-text');
+  var pillsBox = document.getElementById('seg-pills');
+  var toggleBtn = document.getElementById('reel-toggle');
+  var iconPause = document.getElementById('icon-pause');
+  var iconPlay = document.getElementById('icon-play');
+  var userPaused = false;
+
+  function syncToggleUI(paused){
+    iconPause.style.display = paused ? 'none' : 'block';
+    iconPlay.style.display = paused ? 'block' : 'none';
+    toggleBtn.setAttribute('aria-label', paused ? 'Play background video' : 'Pause background video');
+  }
+
+  var pillBtns = TIMELINE.map(function(seg){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'seg-pill' + (seg.kind === 'real' ? ' real' : '');
+    b.textContent = SHORT_NAMES[seg.label] || seg.label;
+    b.title = seg.label;
+    b.addEventListener('click', function(){
+      bg.currentTime = seg.start_s + 0.08;
+      userPaused = false;
+      bg.play().catch(function(){});
+      syncToggleUI(false);
+    });
+    pillsBox.appendChild(b);
+    return b;
+  });
+
+  if (reduce){
+    bg.removeAttribute('autoplay');
+    bg.pause();
+    userPaused = true;
+    syncToggleUI(true);
+  }
+
+  toggleBtn.addEventListener('click', function(){
+    if (bg.paused){
+      userPaused = false;
+      bg.play().catch(function(){});
+      syncToggleUI(false);
+    } else {
+      userPaused = true;
+      bg.pause();
+      syncToggleUI(true);
+    }
+  });
+
+  bg.addEventListener('timeupdate', function(){
+    var t = bg.currentTime, active = 0;
+    for (var i = 0; i < TIMELINE.length; i++){
+      if (t >= TIMELINE[i].start_s - 0.1) active = i;
+    }
+    var cur = TIMELINE[active];
+    nowText.textContent = cur.label;
+    nowBadge.classList.toggle('sim', cur.kind === 'sim');
+    pillBtns.forEach(function(b, idx){ b.classList.toggle('on', idx === active); });
+  });
+
+  // Build Music-to-Dance Showcase cards (3 Simulation + 3 Real-Robot Hardware)
+  var gridSim = document.getElementById('showcase-grid-sim');
+  var gridReal = document.getElementById('showcase-grid-real');
+  var groupSim = document.getElementById('showcase-group-sim');
+  var groupReal = document.getElementById('showcase-group-real');
+  var cardEntries = [];
+  var activeEntry = null;
+
+  function fmtSec(s){
+    var n = Math.max(0, Math.floor(s || 0));
+    return '0:' + (n < 10 ? '0' + n : n);
+  }
+  function fmtDur(s){
+    var n = Math.max(1, Math.round(s || 0));
+    return '0:' + (n < 10 ? '0' + n : n);
+  }
+
+  function muteAllShowcase(){
+    cardEntries.forEach(function(ent){
+      ent.video.muted = true;
+      ent.card.classList.remove('active');
+      ent.soundPill.textContent = 'Click for sound ♪';
+    });
+    activeEntry = null;
+  }
+
+  function activateAudio(ent, restart){
+    var wasSame = (activeEntry === ent && !ent.video.muted);
+    muteAllShowcase();
+    if (!wasSame || restart){
+      var demoVid = document.getElementById('demo');
+      if (demoVid && !demoVid.paused) demoVid.pause();
+      ent.video.muted = false;
+      if (restart) ent.video.currentTime = 0;
+      ent.video.play().catch(function(){});
+      ent.card.classList.add('active');
+      ent.soundPill.textContent = 'Playing audio ♪';
+      activeEntry = ent;
+    }
+  }
+
+  SHOWCASE.forEach(function(item){
+    var isReal = (item.cat === 'real');
+    var card = document.createElement('article');
+    card.className = 'music-card' + (isReal ? ' real' : '');
+    card.dataset.cat = item.cat || 'all';
+
+    var stage = document.createElement('div');
+    stage.className = 'music-stage';
+    var v = document.createElement('video');
+    v.dataset.rawSrc = item.video;
+    v.src = item.video;
+    v.poster = item.poster;
+    v.autoplay = !reduce;
+    v.muted = true;
+    v.loop = true;
+    v.playsInline = true;
+    v.preload = 'metadata';
+
+    var sPill = document.createElement('span');
+    sPill.className = 'sound-pill';
+    sPill.textContent = 'Click for sound ♪';
+    stage.appendChild(v);
+    if (isReal){
+      var mPill = document.createElement('span');
+      mPill.className = 'mode-pill';
+      mPill.innerHTML = '<i></i>Real G1';
+      stage.appendChild(mPill);
+    }
+    stage.appendChild(sPill);
+
+    var mInput = document.createElement('div');
+    mInput.className = 'music-input';
+    var mTop = document.createElement('div');
+    mTop.className = 'music-input-top';
+    var mLabel = document.createElement('span');
+    mLabel.textContent = (isReal ? 'Hardware audio · ' : 'Music input · ') + item.idx;
+    var mTime = document.createElement('span');
+    mTime.className = 'music-input-time';
+    var initDur = item.duration_s || (isReal ? 8.0 : 12.0);
+    mTime.textContent = '0:00 / ' + fmtDur(initDur);
+    mTop.appendChild(mLabel);
+    mTop.appendChild(mTime);
+
+    var wave = document.createElement('div');
+    wave.className = 'music-waveform';
+    wave.style.setProperty('--wave-mask', 'url("' + item.wave_data_uri + '")');
+    var wProg = document.createElement('i');
+    wProg.className = 'music-waveform-progress';
+    wProg.setAttribute('aria-hidden', 'true');
+    var wCur = document.createElement('span');
+    wCur.className = 'music-waveform-cursor';
+    wCur.setAttribute('aria-hidden', 'true');
+    wave.appendChild(wProg);
+    wave.appendChild(wCur);
+    mInput.appendChild(mTop);
+    mInput.appendChild(wave);
+
+    var meta = document.createElement('div');
+    meta.className = 'music-meta';
+    meta.innerHTML = '<div class="music-kicker">' + item.track + '</div><h3>' + item.title + '</h3><p>' + item.note + '</p>';
+
+    card.appendChild(stage);
+    card.appendChild(mInput);
+    card.appendChild(meta);
+    (isReal ? gridReal : gridSim).appendChild(card);
+
+    var entry = {card: card, cat: item.cat || 'all', defaultDur: initDur, video: v, soundPill: sPill, mInput: mInput, mTime: mTime, wave: wave};
+    cardEntries.push(entry);
+
+    stage.addEventListener('click', function(){ activateAudio(entry, false); });
+    mInput.addEventListener('click', function(ev){
+      var rect = wave.getBoundingClientRect();
+      var frac = Math.max(0, Math.min(1, (ev.clientX - rect.left) / Math.max(1, rect.width)));
+      if (v.duration) v.currentTime = frac * v.duration;
+      if (v.muted) activateAudio(entry, false);
+    });
+  });
+
+  document.getElementById('mute-all-btn').addEventListener('click', muteAllShowcase);
+
+  var filterBtns = Array.prototype.slice.call(document.querySelectorAll('#filter-tabs .filter-tab'));
+  filterBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var cat = btn.dataset.cat || 'all';
+      filterBtns.forEach(function(b){ b.classList.toggle('on', b === btn); });
+      if (activeEntry && cat !== 'all' && activeEntry.cat !== cat){
+        muteAllShowcase();
+      }
+      var simVis = 0, realVis = 0;
+      cardEntries.forEach(function(ent){
+        var hide = (cat !== 'all' && ent.cat !== cat);
+        ent.card.hidden = hide;
+        if (!hide){
+          if (ent.cat === 'real') realVis++;
+          else simVis++;
+        }
+        if (hide && ent.video.muted) ent.video.pause();
+        else if (!hide && !reduce) ent.video.play().catch(function(){});
+      });
+      groupSim.hidden = (simVis === 0);
+      groupReal.hidden = (realVis === 0);
+    });
+  });
+
+  function tickWaveforms(){
+    cardEntries.forEach(function(ent){
+      var dur = ent.video.duration || ent.defaultDur || 12.0;
+      var cur = ent.video.currentTime || 0;
+      var pct = Math.max(0, Math.min(100, (cur / dur) * 100));
+      ent.mInput.style.setProperty('--wave-progress', pct.toFixed(2) + '%');
+      ent.mTime.textContent = fmtSec(Math.min(cur, dur)) + ' / ' + fmtDur(dur);
+    });
+    requestAnimationFrame(tickWaveforms);
+  }
+  requestAnimationFrame(tickWaveforms);
+
+  if ('IntersectionObserver' in window && !reduce){
+    var vidIO = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        var v = e.target;
+        if (v === bg){
+          if (e.isIntersecting && !userPaused) v.play().catch(function(){});
+          else if (!e.isIntersecting) v.pause();
+        } else {
+          if (e.isIntersecting) v.play().catch(function(){});
+          else if (!e.isIntersecting && v.muted) v.pause();
+        }
+      });
+    }, {threshold: 0.08});
+    vidIO.observe(bg);
+    cardEntries.forEach(function(ent){ vidIO.observe(ent.video); });
+  }
+
+  // Prioritized 4-worker background fetch -> Blob pre-caching for hero-bg + all 12 music showcase clips!
+  var allVideosToCache = [bg].concat(cardEntries.map(function(e){ return e.video; }));
+  var cacheQueueIdx = 0;
+  function cacheNextVideo(){
+    if (cacheQueueIdx >= allVideosToCache.length) return;
+    var v = allVideosToCache[cacheQueueIdx++];
+    var src = v.dataset.rawSrc || v.getAttribute('src');
+    if (!src || src.indexOf('blob:') === 0){ cacheNextVideo(); return; }
+    fetch(src).then(function(r){ return r.ok ? r.blob() : Promise.reject(r.status); }).then(function(blob){
+      var bUrl = URL.createObjectURL(blob);
+      var t = v.currentTime || 0;
+      var paused = v.paused;
+      var muted = v.muted;
+      v.preload = 'auto';
+      v.src = bUrl;
+      v.muted = muted;
+      if (t > 0) v.currentTime = t;
+      if (!paused) v.play().catch(function(){});
+    }).catch(function(){}).finally(cacheNextVideo);
+  }
+  for (var wIdx = 0; wIdx < 4; wIdx++) cacheNextVideo();
+
+  // top bar appears once the hero buttons scroll away
+  var bar = document.getElementById('topbar'), btns = document.getElementById('btns');
+  if ('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){
+      var show = !es[0].isIntersecting && es[0].boundingClientRect.top < 0;
+      bar.classList.toggle('show', show);
+      bar.setAttribute('aria-hidden', show ? 'false' : 'true');
+      bar.querySelectorAll('a').forEach(function(a){ a.tabIndex = show ? 0 : -1; });
+    }).observe(btns);
+  }
+
+  // video chapters
+  var demo = document.getElementById('demo');
+  demo.addEventListener('play', muteAllShowcase);
+  var chaps = Array.prototype.slice.call(document.querySelectorAll('.chap'));
+  chaps.forEach(function(c){
+    c.addEventListener('click', function(){ demo.currentTime = +c.dataset.t; demo.play().catch(function(){}); });
+  });
+  demo.addEventListener('timeupdate', function(){
+    var t = demo.currentTime, a = 0;
+    chaps.forEach(function(c, i){ if (t >= +c.dataset.t - 0.25) a = i; });
+    chaps.forEach(function(c, i){ c.classList.toggle('on', i === a); });
+  });
+
+  // copy bibtex
+  var copy = document.getElementById('copy'), bib = document.getElementById('bib');
+  copy.addEventListener('click', function(){
+    var text = bib.innerText, done = function(){ copy.textContent = 'Copied'; setTimeout(function(){ copy.textContent = 'Copy'; }, 1600); };
+    if (navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(text).then(done, fallback); }
+    else fallback();
+    function fallback(){
+      var r = document.createRange(); r.selectNodeContents(bib);
+      var s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      try { document.execCommand('copy'); done(); } catch(e) {}
+      s.removeAllRanges();
+    }
+  });
+})();
+</script>
+</body>
+</html>
